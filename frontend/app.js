@@ -9,118 +9,143 @@ let alertsData = [], dismissed = false, monitoring = false;
 let drawMode = false, zoneType = 'HIGH', zones = [], drawing = false, sx, sy, cx, cy;
 let t0 = Date.now(), peakRisk = 0, rHist = [], aPerHr = new Array(24).fill(0);
 let rChart = null, aChart = null, curPage = 'dashboard', afilt = 'all';
-let selCamIdx = 0, availCams = [];
+let selCamIdx = 1, availCams = [];
 // Real camera frame dimensions — received from server on first socket update
 let camW = 640, camH = 480, camDimsReady = false;
+let userRole = 'Viewer';
+let username = '';
 
 // ═══════════════════════════════════════════════════════
-// CAMERA MODAL
-// How it works:
-//   1. User clicks "📷 Camera" button
-//   2. Browser calls /list_cameras on Python server
-//   3. Python probes cv2.VideoCapture(0..4) — only real cameras appear
-//   4. Results shown as cards — laptop cam + any USB cams connected
-//   5. User selects one and clicks Apply
-//   6. socket.emit('set_camera') tells Python to switch cv2 source
-//   7. Feed reloads with new camera
+// USER AUTH & RBAC PROFILE
+// ═══════════════════════════════════════════════════════
+async function fetchUserInfo() {
+  try {
+    const response = await fetch('/api/user_info');
+    if (response.status === 401) {
+      window.location.href = '/login';
+      return;
+    }
+    const data = await response.json();
+    userRole = data.role;
+    username = data.username;
+    
+    // Apply RBAC UI locks
+    if (userRole !== 'Admin') {
+      const btnDraw = document.getElementById('btnDraw');
+      const btnClear = document.querySelector('.zb.danger');
+      const ztRow = document.getElementById('ztRow');
+      if (btnDraw) btnDraw.style.display = 'none';
+      if (btnClear) btnClear.style.display = 'none';
+      if (ztRow) ztRow.style.display = 'none';
+      
+      const niSettings = document.getElementById('ni-settings');
+      if (niSettings) niSettings.style.display = 'none';
+    }
+    
+    if (userRole === 'Viewer') {
+      const abDismiss = document.querySelector('.ab-dismiss');
+      if (abDismiss) abDismiss.style.display = 'none';
+    }
+    console.log(`[CUSTOS] User authenticated: ${username} (Role: ${userRole})`);
+  } catch (err) {
+    console.error('[CUSTOS] Failed to load user profile:', err);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// CAMERA SELECTION
 // ═══════════════════════════════════════════════════════
 async function openCamModal() {
-  // Show modal immediately with spinner
   document.getElementById('camOverlay').classList.add('on');
   document.getElementById('camApply').disabled = true;
-  document.getElementById('camSub').textContent = 'Scanning connected cameras…';
-  document.getElementById('camNote').textContent = 'Python is probing OpenCV camera indices 0–4';
+  document.getElementById('camSub').textContent = 'Scanning active system feeds…';
+  document.getElementById('camNote').textContent = 'Querying SQLite cameras database';
   document.getElementById('camList').innerHTML =
-    '<div class="cam-scan-msg"><div class="cam-spinner"></div>Scanning, please wait…</div>';
+    '<div class="cam-scan-msg"><div class="cam-spinner"></div>Loading cameras, please wait…</div>';
 
   availCams = [];
 
   try {
-    // Ask Python backend to scan cameras using OpenCV
     const response = await fetch('/list_cameras');
     const data = await response.json();
 
     if (!data.cameras || data.cameras.length === 0) {
-      // No cameras found at all
       document.getElementById('camList').innerHTML =
-        '<div class="cam-error-box">⚠ No cameras detected. Check your connections and try again.</div>';
+        '<div class="cam-error-box">⚠ No cameras configured. Configure a source in database.</div>';
       document.getElementById('camSub').textContent = 'No cameras found';
-      document.getElementById('camNote').textContent = 'Connect a camera and click the Camera button again';
       return;
     }
 
     availCams = data.cameras;
     const count = availCams.length;
-    document.getElementById('camSub').textContent =
-      count === 1 ? '1 camera detected' : `${count} cameras detected`;
-    document.getElementById('camNote').textContent =
-      'Select a camera below and click Apply to switch';
+    document.getElementById('camSub').textContent = `${count} camera feeds available`;
+    document.getElementById('camNote').textContent = 'Select a camera to switch the live dashboard display';
 
     renderCamList();
-
   } catch (err) {
     document.getElementById('camList').innerHTML =
-      '<div class="cam-error-box">⚠ Could not reach server. Is Python running?</div>';
-    document.getElementById('camSub').textContent = 'Server connection failed';
-    document.getElementById('camNote').textContent = 'Make sure python web_server.py is running';
+      '<div class="cam-error-box">⚠ Could not connect to the CUSTOS API server.</div>';
+    document.getElementById('camSub').textContent = 'Connection error';
   }
 }
 
 function renderCamList() {
   document.getElementById('camList').innerHTML = availCams.map(cam => `
-    <div class="cam-item ${cam.index === selCamIdx ? 'sel' : ''}" onclick="selectCam(${cam.index})">
+    <div class="cam-item ${cam.id === selCamIdx ? 'sel' : ''}" onclick="selectCam(${cam.id})">
       <div class="cam-ico">${cam.icon}</div>
       <div class="cam-info">
         <div class="cam-name">${cam.name}</div>
         <div class="cam-sub-text">${cam.sub}</div>
       </div>
-      <div class="cam-chk">${cam.index === selCamIdx ? '✓' : ''}</div>
+      <div class="cam-chk">${cam.id === selCamIdx ? '✓' : ''}</div>
     </div>
   `).join('');
   document.getElementById('camApply').disabled = false;
 }
 
-function selectCam(idx) {
-  selCamIdx = idx;
+function selectCam(id) {
+  selCamIdx = id;
   renderCamList();
 }
 
 function confirmCam() {
-  const cam = availCams.find(c => c.index === selCamIdx);
+  const cam = availCams.find(c => c.id === selCamIdx);
   if (!cam) return;
 
-  // Tell Python to switch the cv2.VideoCapture source
-  socket.emit('set_camera', { index: selCamIdx });
+  // Update HUD and Settings views
+  document.getElementById('hudCam').textContent = `CAM-0${selCamIdx}`;
+  document.getElementById('setCam').textContent = `${cam.name} (ID ${selCamIdx})`;
 
-  // Update HUD and settings labels immediately
-  document.getElementById('hudCam').textContent = `CAM-0${selCamIdx + 1}`;
-  document.getElementById('setCam').textContent = `${cam.name} (Index ${selCamIdx})`;
-
-  // Reload the MJPEG feed so it shows the new camera
+  // Reset resolution ready flag for the new camera and load feed
+  camDimsReady = false;
   const feed = document.getElementById('liveFeed');
-  feed.src = '/video_feed?t=' + Date.now();
+  feed.src = '/video_feed/' + selCamIdx + '?t=' + Date.now();
+
+  // Load persistent zones configurations from DB
+  loadZones(selCamIdx);
 
   document.getElementById('camOverlay').classList.remove('on');
 }
 
-// Close modal when clicking outside
 document.getElementById('camOverlay').addEventListener('click', function (e) {
   if (e.target === this) this.classList.remove('on');
 });
 
 // ═══════════════════════════════════════════════════════
-// SOCKET — with reconnection and connection status
+// SOCKET INTERFACE
 // ═══════════════════════════════════════════════════════
 socket.on('connect', () => { console.log('[CUSTOS] connected'); setConnStatus(true); });
 socket.on('disconnect', () => { console.log('[CUSTOS] disconnected'); setConnStatus(false); });
 socket.on('connect_error', () => setConnStatus(false));
 socket.on('risk_update', onUpdate);
 socket.on('tamper', d => {
-  showBanner('CAMERA TAMPER DETECTED', 'Camera obstructed at ' + d.time);
-  playAlertSound('tamper');
-  alertsData.unshift({ time: d.time, score: 100, events: ['CAMERA TAMPERED!'], snapshot: '', clip: d.clip || '', resolved: false });
-  renderTl(alertsData.slice(0, 8)); renderAlertsList(); refreshEvIfOpen();
-  document.getElementById('notifPip').classList.add('on');
+  if (d.camera_id === selCamIdx) {
+    showBanner('CAMERA TAMPER DETECTED', 'Camera obstructed at ' + d.time);
+    playAlertSound('tamper');
+    alertsData.unshift({ time: d.time, score: 100, events: ['CAMERA TAMPERED!'], snapshot: '', clip: d.clip || '', resolved: false });
+    renderTl(alertsData.slice(0, 8)); renderAlertsList(); refreshEvIfOpen();
+    document.getElementById('notifPip').classList.add('on');
+  }
 });
 socket.on('alert_resolved', () => {
   const a = alertsData.find(x => !x.resolved); if (a) a.resolved = true;
@@ -138,7 +163,6 @@ socket.on('alert_resolved', () => {
   }
 });
 function setConnStatus(ok) {
-  // Sidebar connection pip — green when live, amber when reconnecting
   const pip = document.querySelector('.s-pip.on');
   const lbl = document.querySelector('.sb-status span');
   if (pip) pip.style.background = ok ? '' : 'var(--amber)';
@@ -169,10 +193,33 @@ function toggleSb() {
 // MAIN UPDATE
 // ═══════════════════════════════════════════════════════
 function onUpdate(d) {
-  // Capture real camera dims from server on first update
+  // Global Alert Banner triggers for breaches on ANY camera to notify operators
+  if (d.alert_active && !dismissed) {
+    const isH = (d.event_log || []).some(e => e.includes('HIGH'));
+    showBanner(
+      isH ? `HIGH ZONE BREACH — CAM-0${d.camera_id}` : `SUSPICIOUS ACTIVITY — CAM-0${d.camera_id}`,
+      (getRs(d.event_log || [])[0] || 'Suspicious activity') + ' · Score: ' + Math.round(d.score)
+    );
+    document.getElementById('notifPip').classList.add('on');
+    maybePlayAlert(true, false);
+  } else if (!d.alert_active && d.camera_id === selCamIdx) {
+    dismissed = false;
+    maybePlayAlert(false, d.tamper || false);
+  }
+  if (d.tamper) {
+    showBanner(`CAMERA TAMPER — CAM-0${d.camera_id}`, 'Obstruction detected');
+    maybePlayAlert(false, true);
+  }
+
+  // Scoped metrics: Only update main panel indicators if event corresponds to selected feed
+  if (d.camera_id !== selCamIdx) {
+    return;
+  }
+
   if (d.cam_w && d.cam_h && !camDimsReady) {
     camW = d.cam_w; camH = d.cam_h; camDimsReady = true;
     console.log(`[CUSTOS] Camera: ${camW}×${camH}`);
+    loadZones(selCamIdx);
   }
   const score = d.score || 0;
   rHist.push({ t: new Date().toTimeString().slice(0, 5), v: score });
@@ -210,18 +257,6 @@ function onUpdate(d) {
   wp.innerHTML = reasons.length
     ? reasons.map(r => `<div class="why-row on"><div class="why-pip on"></div>${r}</div>`).join('')
     : '<div class="empty-msg">No active alerts</div>';
-
-  if (d.alert_active && !dismissed) {
-    const isH = (d.event_log || []).some(e => e.includes('HIGH'));
-    showBanner(isH ? 'HIGH ZONE BREACH — Person Detected' : 'SUSPICIOUS ACTIVITY DETECTED',
-      (reasons[0] || 'Suspicious activity') + ' · Score: ' + Math.round(score));
-    document.getElementById('notifPip').classList.add('on');
-    maybePlayAlert(true, false);
-  } else if (!d.alert_active) {
-    dismissed = false;
-    maybePlayAlert(false, d.tamper || false);
-  }
-  if (d.tamper) maybePlayAlert(false, true);
 
   if (d.alerts && d.alerts.length) {
     alertsData = d.alerts; const n = d.alerts.length;
@@ -495,7 +530,7 @@ function sendZones(mon) {
       Math.min(camH, Math.round((z.y2 - oY) * scY))
     ];
   });
-  socket.emit('set_zones', { zones: sc, types: zones.map(z => z.type === 'HIGH' ? 'HIGH' : 'WATCH'), monitoring: mon });
+  socket.emit('set_zones', { camera_id: selCamIdx, zones: sc, types: zones.map(z => z.type === 'HIGH' ? 'HIGH' : 'WATCH'), monitoring: mon });
 }
 function startMonitoring() {
   if (!zones.length) { document.getElementById('zbStat').textContent = '⚠ Draw a zone first'; return; }
@@ -583,3 +618,70 @@ function maybePlayAlert(alertActive, isTamper) {
     _lastAlertState = false;
   }
 }
+
+// ═══════════════════════════════════════════════════════
+// ZONE CONFIGURATION FETCHING
+// ═══════════════════════════════════════════════════════
+async function loadZones(camera_id) {
+  try {
+    const response = await fetch(`/api/get_zones/${camera_id}`);
+    const data = await response.json();
+    if (data.zones) {
+      const { rW, rH, oX, oY } = getLetterbox();
+      const scX = rW ? camW / rW : 1;
+      const scY = rH ? camH / rH : 1;
+      
+      zones = data.zones.map(z => {
+        const [cx1, cy1, cx2, cy2] = z.coordinates;
+        const rx1 = (cx1 / scX) + oX;
+        const rx2 = (cx2 / scX) + oX;
+        return {
+          x1: Math.min(canvas.width - rx2, canvas.width - rx1),
+          y1: (cy1 / scY) + oY,
+          x2: Math.max(canvas.width - rx2, canvas.width - rx1),
+          y2: (cy2 / scY) + oY,
+          type: z.zone_type
+        };
+      });
+      document.getElementById('stZones').textContent = zones.length;
+      document.getElementById('setZones').textContent = zones.length;
+      document.getElementById('zbStat').textContent = zones.length + ' zone(s) loaded';
+      redraw();
+    }
+  } catch (err) {
+    console.error('[CUSTOS] Failed to load zones:', err);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// APPLICATION INITIALIZATION
+// ═══════════════════════════════════════════════════════
+async function initApp() {
+  await fetchUserInfo();
+  try {
+    const response = await fetch('/list_cameras');
+    const data = await response.json();
+    if (data.cameras && data.cameras.length > 0) {
+      availCams = data.cameras;
+      const cam = availCams[0];
+      selCamIdx = cam.id;
+      
+      // Update HUD and Settings views
+      document.getElementById('hudCam').textContent = `CAM-0${selCamIdx}`;
+      document.getElementById('setCam').textContent = `${cam.name} (ID ${selCamIdx})`;
+      
+      // Load feed
+      camDimsReady = false;
+      const feed = document.getElementById('liveFeed');
+      feed.src = '/video_feed/' + selCamIdx + '?t=' + Date.now();
+      
+      // Load zones
+      loadZones(selCamIdx);
+    }
+  } catch (err) {
+    console.error('[CUSTOS] Failed to initialize app cameras:', err);
+  }
+}
+
+// Start application
+initApp();

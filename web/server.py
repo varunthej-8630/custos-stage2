@@ -1,264 +1,124 @@
-# web_server.py — CUSTOS Optimised
-# Fixes: no bboxes on stream, auto-resolve, deduped _iou, env credentials, alert history immediate
-import cv2, time, os, threading, collections
-from config import settings as config
-# Suppress OpenCV's verbose MSMF/DSHOW warning spam in the terminal
+import cv2
+import time
+import os
+import threading
+import json
+import numpy as np
+from datetime import datetime
+from flask import Flask, Response, render_template_string, jsonify, redirect, request, make_response
+from flask_socketio import SocketIO
+from authlib.integrations.flask_client import OAuth
+
+# Suppress OpenCV MSMF warning spam
 os.environ['OPENCV_VIDEOIO_PRIORITY_MSMF'] = '0'
 os.environ['OPENCV_LOG_LEVEL'] = 'ERROR'
-from flask import Flask, Response, render_template_string, jsonify, session, redirect, request
-from flask_socketio import SocketIO
-from engine.detector import ObjectDetector
-from engine.tracker import PersonTracker
-from engine.zone_monitor import ZoneMonitor
-from engine.risk_engine import RiskEngine
-from web.alert_manager import AlertManager
-from engine.utils import iou
-from authlib.integrations.flask_client import OAuth
+
+from config import settings as config
+from config.logger import logger
+from web.database import init_db, get_db_connection, log_audit, start_retention_thread
+from web.auth import hash_password, check_password, generate_token, verify_token, check_admin_whitelist, require_role
+from engine.camera_manager import CameraManager
+
+# Initialize SQLite tables and seed Admin
+init_db()
+
+# Start background evidence retention cleaner (30 days)
+start_retention_thread(interval_hours=24, retention_days=30)
 
 app = Flask(__name__)
 app.secret_key = os.getenv('CUSTOS_SECRET', 'custos_dev_secret_change_me')
-socket = SocketIO(app, cors_allowed_origins='*', async_mode='threading',
-                  ping_timeout=20, ping_interval=10)
-ADMIN_USER = os.getenv('CUSTOS_USER', 'admin')
-ADMIN_PASS = os.getenv('CUSTOS_PASS', 'Varunthej@8630')
+
+# Trust standard reverse proxy headers (e.g. Caddy) for scheme and hosts
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+
+# SocketIO setup
+socket = SocketIO(app, cors_allowed_origins='*', async_mode='threading', ping_timeout=20, ping_interval=10)
+
+# Connect camera manager callback to SocketIO
+CameraManager.register_callback(lambda event, data: socket.emit(event, data))
+
+# Start all active camera worker threads
+CameraManager.start_all_cameras()
 
 # Google OAuth Setup
 oauth = OAuth(app)
 google = oauth.register(
     name='google',
-    client_id=os.getenv('GOOGLE_CLIENT_ID'),
-    client_secret=os.getenv('GOOGLE_CLIENT_SECRET'),
+    client_id=os.getenv('GOOGLE_CLIENT_ID', 'dummy_id'),
+    client_secret=os.getenv('GOOGLE_CLIENT_SECRET', 'dummy_secret'),
     server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
     client_kwargs={'scope': 'openid email profile'}
 )
 
-state = {
-    'score': 0.0, 'mode': 'DAY', 'persons': 0, 'in_zone': 0,
-    'alert_active': False, 'alert_resolved': False, 'tamper': False,
-    'fps': 0.0, 'event_log': [], 'alerts': [], 'uptime_start': time.time(),
-    'cam_w': 640, 'cam_h': 480,
-}
-state_lock = threading.Lock()
-latest_frame = None
-latest_frame_lock = threading.Lock()
-pending_zones = None
-pending_zones_lock = threading.Lock()
-alert_history = collections.deque(maxlen=50)
-
-def save_pretamper_clip(buffer, fps=20):
-    os.makedirs(config.SNAPSHOT_DIR, exist_ok=True)
-    if not buffer: return None
-    ts=time.strftime('%Y%m%d_%H%M%S'); fname=f'pretamper_{ts}.mp4'
-    path=os.path.join(config.SNAPSHOT_DIR, fname); h,w=buffer[0].shape[:2]
-    writer=cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*'avc1'), fps, (w,h))
-    for f in buffer: writer.write(f)
-    writer.release(); print(f'[TAMPER] Clip: {path}')
-    return path, fname
-
-class DetectionThread(threading.Thread):
-    def __init__(self):
-        super().__init__(daemon=True)
-        self.running=True; self.zones=[]; self.zone_types=[]; self.monitoring=False
-        self.cap=None; self._last_alert_logged=False; self._alert_was_active=False
-
-    def run(self):
-        global latest_frame
-
-        def open_camera(source):
-            """
-            Try DSHOW backend first (Windows) — avoids MSMF grabFrame spam.
-            Falls back to default backend if DSHOW fails (Linux/Mac compatible).
-            """
-            import platform
-            if platform.system() == 'Windows':
-                cap = cv2.VideoCapture(source, cv2.CAP_DSHOW)
-                if cap.isOpened():
-                    ret, _ = cap.read()
-                    if ret:
-                        print(f'[CAM] Opened with DSHOW backend')
-                        return cap
-                    cap.release()
-                print('[CAM] DSHOW failed, trying default backend...')
-            cap = cv2.VideoCapture(source)
-            return cap
-
-        self.cap = open_camera(config.CAMERA_SOURCE)
-        if not self.cap.isOpened(): print('[CAM] ERROR — cannot open camera'); return
-        print('[CAM] Ready')
-        for _ in range(config.CAMERA_WARMUP_FRAMES): self.cap.read()
-        # Capture real frame size so browser can map zones correctly
-        ret_dim, dim_frame = self.cap.read()
-        if ret_dim:
-            h_cam, w_cam = dim_frame.shape[:2]
-            with state_lock:
-                state['cam_w'] = w_cam
-                state['cam_h'] = h_cam
-            print(f'[CAM] Frame size: {w_cam}x{h_cam}')
-        detector=ObjectDetector(); tracker=PersonTracker(); monitor=ZoneMonitor()
-        risk=RiskEngine(); alerts=AlertManager()
-        pretamper_buf=collections.deque(maxlen=int(config.TAMPER_BUFFER_SEC*20))
-        tamper_active=False; frame_count=0; last_dets=[]; fps_timer=time.time(); fps=0; ref_set=False
-
-        _fail_count = 0
-        while self.running:
-            ret, frame=self.cap.read()
-            if not ret:
-                _fail_count += 1
-                time.sleep(0.1)
-                # After 30 consecutive failures (~3s) — camera died or was stolen
-                # Release and reopen rather than spinning forever
-                if _fail_count >= 30:
-                    print(f'[CAM] Feed lost — reopening...')
-                    self.cap.release()
-                    time.sleep(1.0)
-                    self.cap = open_camera(config.CAMERA_SOURCE)
-                    _fail_count = 0
-                continue
-            _fail_count = 0
-            frame_count+=1; pretamper_buf.append(frame.copy())
-            if frame_count%30==0:
-                fps=30/max(time.time()-fps_timer,0.01); fps_timer=time.time()
-
-            global pending_zones
-            with pending_zones_lock:
-                if pending_zones is not None:
-                    self.zones=pending_zones['zones']; self.zone_types=pending_zones['types']
-                    self.monitoring=pending_zones['monitoring']; pending_zones=None
-                    if self.zones and not ref_set:
-                        monitor.set_reference(frame, self.zones); ref_set=True
-                    print(f'[CAM] {len(self.zones)} zone(s) monitoring={self.monitoring}')
-
-            # Clean feed — zones only, NO person bounding boxes
-            display=frame.copy()
-            for i,z in enumerate(self.zones):
-                x1,y1,x2,y2=z
-                is_high=i<len(self.zone_types) and self.zone_types[i]==config.ZONE_TYPE_HIGH
-                col=(40,40,220) if is_high else (40,180,80)
-                ov=display.copy(); cv2.rectangle(ov,(x1,y1),(x2,y2),col,-1)
-                cv2.addWeighted(ov,0.12,display,0.88,0,display)
-                cv2.rectangle(display,(x1,y1),(x2,y2),col,2)
-                L=14
-                for (ex,ey,dx,dy) in [(x1,y1,1,1),(x2,y1,-1,1),(x1,y2,1,-1),(x2,y2,-1,-1)]:
-                    cv2.line(display,(ex,ey),(ex+dx*L,ey),col,3)
-                    cv2.line(display,(ex,ey),(ex,ey+dy*L),col,3)
-                lbl='HIGH SEC' if is_high else 'OBSERVATION'
-                cv2.putText(display,f'Z{i+1} {lbl}',(x1+8,y1+18),cv2.FONT_HERSHEY_DUPLEX,0.45,col,1,cv2.LINE_AA)
-
-            person_events=[]; any_tamper=False
-            if self.monitoring and self.zones:
-                if frame_count%config.FRAME_SKIP==0: last_dets=detector.detect(frame)
-                tracked=tracker.update(last_dets)
-                for p in tracked:
-                    in_zone=False; zone_idx=-1
-                    for i,zone in enumerate(self.zones):
-                        if iou(p['box'],zone)>config.TOUCH_IOU_THRESHOLD:
-                            in_zone=True; zone_idx=i; break
-                    tracker.update_zone_state(p['track_id'],in_zone)
-                    t_data=tracker.tracks.get(p['track_id'],{})
-                    person_events.append({'track_id':p['track_id'],'in_zone':in_zone,'zone_index':zone_idx,
-                        'dwell_time':t_data.get('zone_total_time',0),'visit_count':p['visit_count'],
-                        'is_crouching':p['is_crouching'],'is_pacing':p['is_pacing'],'is_frozen':p['is_frozen'],
-                        'is_erratic':p['is_erratic'],'is_running':p['is_running'],'movement':p['movement']})
-
-                occupied={e['zone_index'] for e in person_events if e['in_zone']}
-                tamper_results=monitor.update(frame,self.zones,occupied_zones=occupied)
-                any_tamper=any(v['occluded'] for v in tamper_results.values())
-                if any_tamper and not tamper_active:
-                    tamper_active=True; clip_ts=time.strftime('%H:%M:%S')
-                    res=save_pretamper_clip(list(pretamper_buf))
-                    clip_path,clip_name=res if res else (None,None)
-                    alerts.send_tamper_alert(pre_tamper_clip_path=clip_path)
-                    alert_history.appendleft({'time':clip_ts,'score':100,'events':['CAMERA TAMPERED!'],
-                        'zone':-1,'snapshot':'','clip':clip_name or '','resolved':False})
-                    socket.emit('tamper',{'time':clip_ts,'clip':clip_name or ''})
-                elif not any_tamper: tamper_active=False
-
-                if frame_count%60==0: risk.auto_check_mode()
-                zone_type_map={i:self.zone_types[i] for i in range(len(self.zone_types))}
-                score=risk.update(person_events,zone_types=zone_type_map,tamper=any_tamper)
-                alerts.check_and_send(frame,score,risk)
-
-                alert_fired=risk.should_alert()
-                if alert_fired and not self._last_alert_logged:
-                    self._last_alert_logged=True; self._alert_was_active=True
-                    snap_file=''
-                    if os.path.exists(config.SNAPSHOT_DIR):
-                        snaps=sorted([f for f in os.listdir(config.SNAPSHOT_DIR) if f.startswith('alert_') and f.endswith('.jpg')])
-                        if snaps: snap_file=snaps[-1]
-                    alert_history.appendleft({'time':time.strftime('%H:%M:%S'),'score':round(score),
-                        'events':list(risk.event_log),'zone':self._dominant_zone(person_events),
-                        'snapshot':snap_file,'clip':'','resolved':False})
-                elif not alert_fired:
-                    self._last_alert_logged=False
-                    if self._alert_was_active:
-                        self._alert_was_active=False
-                        for entry in alert_history:
-                            if not entry.get('resolved'): entry['resolved']=True; break
-                        socket.emit('alert_resolved',{})
-
-                h_f,w_f=display.shape[:2]
-                sc_col=(80,255,100) if score<40 else (0,200,255) if score<70 else (50,50,255)
-                fill=int(w_f*score/100)
-                cv2.rectangle(display,(0,h_f-4),(w_f,h_f),(20,20,20),-1)
-                cv2.rectangle(display,(0,h_f-4),(fill,h_f),sc_col,-1)
-                with state_lock:
-                    state['score']=round(score,1); state['mode']=risk.mode; state['persons']=len(tracked)
-                    state['in_zone']=sum(1 for e in person_events if e['in_zone'])
-                    state['alert_active']=alert_fired
-                    state['alert_resolved']=not alert_fired and any(a.get('resolved') for a in alert_history)
-                    state['tamper']=any_tamper; state['fps']=round(fps,1)
-                    state['event_log']=list(risk.event_log); state['alerts']=list(alert_history)
-            else:
-                with state_lock:
-                    state['score']=0.0; state['alert_active']=False; state['fps']=round(fps,1); state['persons']=0
-
-            _,jpeg=cv2.imencode('.jpg',display,[cv2.IMWRITE_JPEG_QUALITY,72])
-            with latest_frame_lock: latest_frame=jpeg.tobytes()
-            # Always emit — every 6 frames (~5x/sec at 30fps) regardless of monitoring state
-            # This ensures the browser always has a live connection signal
-            if frame_count%6==0:
-                with state_lock: s=dict(state)
-                socket.emit('risk_update',{k:s[k] for k in
-                    ['score','mode','persons','in_zone','alert_active','alert_resolved','tamper','fps','event_log','alerts','cam_w','cam_h']})
-        self.cap.release()
-
-    def _dominant_zone(self,person_events):
-        for e in person_events:
-            if e['in_zone'] and e['zone_index']>=0: return e['zone_index']
-        return -1
-
-    def stop(self):
-        self.running=False
-        if self.cap: self.cap.release()
-
-    def switch_camera(self,index):
-        if self.cap: self.cap.release()
-        import platform
-        if platform.system()=='Windows':
-            self.cap=cv2.VideoCapture(index,cv2.CAP_DSHOW)
-            if not self.cap.isOpened(): self.cap=cv2.VideoCapture(index)
-        else:
-            self.cap=cv2.VideoCapture(index)
-        if not self.cap.isOpened():
-            print(f'[CAM] Switch failed, falling back to index 0')
-            self.cap=cv2.VideoCapture(0,cv2.CAP_DSHOW)
-
-_detection_thread=None
-def get_detection_thread():
-    global _detection_thread
-    if _detection_thread is None or not _detection_thread.is_alive():
-        _detection_thread=DetectionThread(); _detection_thread.start()
-    return _detection_thread
-
-@app.route('/login',methods=['GET','POST'])
+# ── AUTHENTICATION & LOGIN ROUTES ────────────────────────────
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    if request.method=='POST':
-        if request.form.get('username')==ADMIN_USER and request.form.get('password')==ADMIN_PASS:
-            session['logged_in']=True
-            session['user_name'] = 'Admin'
-            return redirect('/')
-        return render_template_string(LOGIN_HTML,error='Invalid credentials')
-    return render_template_string(LOGIN_HTML,error='')
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        conn = get_db_connection()
+        try:
+            cursor = conn.execute("SELECT * FROM users WHERE username = ?", (username,))
+            user = cursor.fetchone()
+            
+            if user and check_password(password, user['password_hash']):
+                # Issue JWT token
+                token = generate_token(user['id'], user['username'], user['role'])
+                
+                # Create cookie response redirecting to dashboard
+                resp = make_response(redirect('/'))
+                resp.set_cookie('access_token', token, httponly=True, samesite='Strict', max_age=24*3600)
+                
+                log_audit(user['id'], user['username'], "LOGIN", "Successfully logged into dashboard.")
+                logger.info("[AUTH] User '%s' logged in successfully with role '%s'.", username, user['role'])
+                return resp
+            
+            logger.warning("[AUTH] Failed login attempt for user '%s'.", username)
+            return render_template_string(LOGIN_HTML, error='Invalid credentials', success='', active_tab='login')
+        except Exception as e:
+            logger.error("[AUTH] Login error: %s", e)
+            return render_template_string(LOGIN_HTML, error='Internal server error', success='', active_tab='login')
+        finally:
+            conn.close()
+            
+    return render_template_string(LOGIN_HTML, error='', success='', active_tab='login')
+
+@app.route('/signup', methods=['POST'])
+def signup():
+    username = request.form.get('username')
+    password = request.form.get('password')
+    confirm_password = request.form.get('confirm_password')
+    
+    if not username or not password or not confirm_password:
+        return render_template_string(LOGIN_HTML, error='Missing fields', success='', active_tab='signup')
+        
+    if password != confirm_password:
+        return render_template_string(LOGIN_HTML, error='Passwords do not match', success='', active_tab='signup')
+        
+    conn = get_db_connection()
+    try:
+        # Check if user already exists
+        cursor = conn.execute("SELECT * FROM users WHERE username = ?", (username,))
+        if cursor.fetchone():
+            return render_template_string(LOGIN_HTML, error='Username already exists', success='', active_tab='signup')
+            
+        # Hash password and save with 'Viewer' role by default
+        pwd_hash = hash_password(password)
+        conn.execute(
+            "INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'Viewer')",
+            (username, pwd_hash)
+        )
+        conn.commit()
+        
+        logger.info("[AUTH] User '%s' signed up successfully with 'Viewer' role.", username)
+        return render_template_string(LOGIN_HTML, success='Account created! Promoting to Viewer. Please log in.', error='', active_tab='login')
+    except Exception as e:
+        logger.error("[AUTH] Signup error: %s", e)
+        return render_template_string(LOGIN_HTML, error='Internal server error', success='', active_tab='signup')
+    finally:
+        conn.close()
 
 @app.route('/login/google')
 def login_google():
@@ -270,116 +130,798 @@ def auth_callback():
     try:
         token = google.authorize_access_token()
         user_info = token.get('userinfo')
-        if user_info:
-            session['logged_in'] = True
-            session['user_email'] = user_info.get('email')
-            session['user_name'] = user_info.get('name')
-            print(f"[AUTH] Google Login Successful: {user_info.get('email')}")
-        return redirect('/')
+        if not user_info or not user_info.get('email'):
+            return render_template_string(LOGIN_HTML, error='OAuth failed to retrieve email.', success='', active_tab='login')
+            
+        email = user_info.get('email')
+        name = user_info.get('name', email)
+        
+        # Check admin whitelist
+        role = check_admin_whitelist(email)
+        
+        conn = get_db_connection()
+        try:
+            # Check if user already exists
+            cursor = conn.execute("SELECT * FROM users WHERE username = ?", (email,))
+            user = cursor.fetchone()
+            
+            if not user:
+                # Register new OAuth user dynamically
+                conn.execute(
+                    "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                    (email, 'oauth_user_no_password', role)
+                )
+                conn.commit()
+                cursor = conn.execute("SELECT * FROM users WHERE username = ?", (email,))
+                user = cursor.fetchone()
+            else:
+                # Update role if whitelist status changed
+                if user['role'] != role:
+                    conn.execute("UPDATE users SET role = ? WHERE id = ?", (role, user['id']))
+                    conn.commit()
+                    cursor = conn.execute("SELECT * FROM users WHERE username = ?", (email,))
+                    user = cursor.fetchone()
+                
+            token = generate_token(user['id'], user['username'], user['role'])
+            
+            resp = make_response(redirect('/'))
+            resp.set_cookie('access_token', token, httponly=True, samesite='Strict', max_age=24*3600)
+            
+            log_audit(user['id'], user['username'], "LOGIN_OAUTH", f"Google logged in. Role: {role}")
+            logger.info("[AUTH] Google Login Successful: %s (Role: %s)", email, role)
+            return resp
+        finally:
+            conn.close()
+            
     except Exception as e:
-        print(f"[AUTH] Error: {e}")
-        return render_template_string(LOGIN_HTML, error='Google Sign-In failed.')
+        logger.error("[AUTH] Google Sign-In error: %s", e)
+        return render_template_string(LOGIN_HTML, error='Google Sign-In failed.', success='', active_tab='login')
 
 @app.route('/logout')
 def logout():
-    session.clear(); return redirect('/login')
+    # Clear cookies and redirect
+    resp = make_response(redirect('/login'))
+    resp.delete_cookie('access_token')
+    return resp
 
+
+# ── ROOT ROUTE (DASHBOARD) ───────────────────────────────────
 @app.route('/')
 def index():
-    if not session.get('logged_in'): return redirect('/login')
-    p=os.path.join(os.path.dirname(os.path.dirname(__file__)),'frontend','index.html')
-    with open(p,'r',encoding='utf-8') as f: return f.read()
+    # Manual verification to redirect to /login rather than 401 JSON
+    token = request.cookies.get('access_token')
+    payload = verify_token(token) if token else None
+    if not payload:
+        return redirect('/login')
+        
+    p = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend', 'index.html')
+    if os.path.exists(p):
+        with open(p, 'r', encoding='utf-8') as f:
+            return f.read()
+    return "Frontend index.html not found.", 404
 
-@app.route('/video_feed')
-def video_feed():
+# ── REST API ENDPOINTS ────────────────────────────────────────
+@app.route('/api/user_info')
+def user_info():
+    """Returns the currently authenticated user's profile and role."""
+    token = request.cookies.get('access_token')
+    payload = verify_token(token) if token else None
+    if not payload:
+        return jsonify({'error': 'Unauthorized'}), 401
+    return jsonify({
+        'username': payload['username'],
+        'role': payload['role']
+    })
+
+@app.route('/api/get_zones/<int:camera_id>')
+@require_role('Admin', 'Operator', 'Viewer')
+def get_zones(camera_id):
+    """Retrieves zones persistent configuration for a specific camera."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.execute("SELECT coordinates, zone_type FROM zones WHERE camera_id = ?", (camera_id,))
+        rows = cursor.fetchall()
+        zones = []
+        for r in rows:
+            zones.append({
+                'coordinates': json.loads(r['coordinates']),
+                'zone_type': r['zone_type']
+            })
+        return jsonify({'zones': zones})
+    except Exception as e:
+        logger.error("[SERVER] Error getting zones: %s", e)
+        return jsonify({'error': str(e)}), 500
+    finally:
+        conn.close()
+
+@app.route('/video_feed/<int:camera_id>')
+def video_feed(camera_id):
+    """Dynamic multipart MJPEG stream endpoint for a specific camera."""
     def generate():
         while True:
-            with latest_frame_lock: frame=latest_frame
-            if frame: yield b'--frame\r\nContent-Type: image/jpeg\r\n\r\n'+frame+b'\r\n'
-            time.sleep(0.033)
-    return Response(generate(),mimetype='multipart/x-mixed-replace; boundary=frame')
-
-@app.route('/state')
-def get_state():
-    with state_lock: s=dict(state)
-    s['uptime']=int(time.time()-s['uptime_start']); return jsonify(s)
-
-@app.route('/snapshots/<path:filename>')
-def serve_snapshot(filename):
-    from flask import send_from_directory
-    d=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),config.SNAPSHOT_DIR)
-    return send_from_directory(d,filename,conditional=True)
-
-@app.route('/ping')
-def ping():
-    return jsonify({'status': 'ok', 'ts': time.time()})
-
-@app.route('/list_evidence')
-def list_evidence():
-    d=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),config.SNAPSHOT_DIR)
-    files=[]
-    if os.path.exists(d):
-        for f in sorted(os.listdir(d),reverse=True):
-            if f.endswith(('.jpg','.mp4')): files.append({'name':f})
-    return jsonify({'files':files})
+            worker = CameraManager.get_worker(camera_id)
+            frame = worker.latest_frame if worker else None
+            if frame:
+                yield b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + frame + b'\r\n'
+            else:
+                # Keep connection alive with simple blank frame during disconnect
+                blank = cv2.imencode('.jpg', cv2.imread('data/snapshots/placeholder.jpg') if os.path.exists('data/snapshots/placeholder.jpg') else np.zeros((480, 640, 3), dtype=np.uint8))[1].tobytes()
+                yield b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + blank + b'\r\n'
+            time.sleep(0.04) # target ~25 FPS
+            
+    return Response(generate(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
 @app.route('/list_cameras')
+@require_role('Admin', 'Operator', 'Viewer')
 def list_cameras():
-    import platform
-    cameras=[]
-    for i in range(5):
-        backend = cv2.CAP_DSHOW if platform.system()=='Windows' else cv2.CAP_ANY
-        cap=cv2.VideoCapture(i, backend)
-        if cap.isOpened():
-            ret,_=cap.read()
-            if ret:
-                cameras.append({'index':i,'name':'Built-in Camera' if i==0 else f'External Camera {i}',
-                    'sub':f'{"Laptop" if i==0 else "USB"}  ·  Index {i}','icon':'💻' if i==0 else '📷'})
-            cap.release()
-    return jsonify({'cameras':cameras})
+    """Lists all cameras from the SQLite database."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.execute("SELECT id, name, source, is_active FROM cameras")
+        rows = cursor.fetchall()
+        cameras = []
+        for r in rows:
+            # Map index type
+            icon = '💻' if r['source'] == '0' else '📷'
+            sub = f"Source: {r['source']}"
+            cameras.append({
+                'id': r['id'],
+                'index': r['id'], # index alias for frontend app.js
+                'name': r['name'],
+                'source': r['source'],
+                'is_active': r['is_active'],
+                'icon': icon,
+                'sub': sub
+            })
+        return jsonify({'cameras': cameras})
+    finally:
+        conn.close()
 
-@app.route('/recordings/<path:filename>')
-def serve_recording(filename):
+@app.route('/list_evidence')
+@require_role('Admin', 'Operator', 'Viewer')
+def list_evidence():
+    """Retrieves list of evidence from snapshots and recordings folder."""
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), config.SNAPSHOT_DIR)
+    files = []
+    if os.path.exists(d):
+        for f in sorted(os.listdir(d), reverse=True):
+            if f.endswith(('.jpg', '.mp4')):
+                files.append({'name': f})
+    return jsonify({'files': files})
+
+@app.route('/alerts_history')
+@require_role('Admin', 'Operator', 'Viewer')
+def alerts_history():
+    """Retrieves structured, persistent history of all alerts from the database."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.execute(
+            """SELECT a.id, a.camera_id, c.name as camera_name, a.timestamp, a.score, a.event_log, a.snapshot_path, a.clip_path, a.resolved
+               FROM alerts a JOIN cameras c ON a.camera_id = c.id ORDER BY a.id DESC LIMIT 100"""
+        )
+        rows = cursor.fetchall()
+        alerts = []
+        for r in rows:
+            alerts.append({
+                'id': r['id'],
+                'camera_id': r['camera_id'],
+                'camera_name': r['camera_name'],
+                'time': r['timestamp'].split(' ')[1] if ' ' in r['timestamp'] else r['timestamp'],
+                'date': r['timestamp'].split(' ')[0] if ' ' in r['timestamp'] else '',
+                'score': r['score'],
+                'events': json.loads(r['event_log']) if r['event_log'] else [],
+                'snapshot': r['snapshot_path'],
+                'clip': r['clip_path'],
+                'resolved': bool(r['resolved'])
+            })
+        return jsonify({'alerts': alerts})
+    finally:
+        conn.close()
+
+@app.route('/snapshots/<path:filename>')
+@require_role('Admin', 'Operator', 'Viewer')
+def serve_snapshot(filename):
     from flask import send_from_directory
-    d=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),config.RECORDING_DIR)
-    return send_from_directory(d,filename)
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), config.SNAPSHOT_DIR)
+    return send_from_directory(d, filename, conditional=True)
 
+# ── ADMIN API ENDPOINTS (RBAC LOCKED) ──────────────────────────
+@app.route('/admin/add_camera', methods=['POST'])
+@require_role('Admin')
+def add_camera():
+    name = request.json.get('name')
+    source = request.json.get('source')
+    if not name or not source:
+        return jsonify({'error': 'Missing fields.'}), 400
+        
+    conn = get_db_connection()
+    try:
+        conn.execute("INSERT INTO cameras (name, source, is_active) VALUES (?, ?, 1)", (name, source))
+        conn.commit()
+        
+        # Get new camera ID and start it
+        cursor = conn.execute("SELECT id FROM cameras WHERE source = ?", (source,))
+        cam_id = cursor.fetchone()['id']
+        CameraManager.restart_camera(cam_id)
+        
+        log_audit(getattr(request, 'user', {}).get('sub'), getattr(request, 'user', {}).get('username'), "ADD_CAMERA", f"Added camera: {name} (source: {source})")
+        return jsonify({'status': 'ok', 'camera_id': cam_id})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        conn.close()
+
+@app.route('/admin/delete_camera/<int:camera_id>', methods=['POST'])
+@require_role('Admin')
+def delete_camera(camera_id):
+    conn = get_db_connection()
+    try:
+        # Stop worker first
+        worker = CameraManager.get_worker(camera_id)
+        if worker:
+            worker.stop()
+            worker.join(timeout=2.0)
+            
+        conn.execute("DELETE FROM cameras WHERE id = ?", (camera_id,))
+        conn.commit()
+        
+        log_audit(getattr(request, 'user', {}).get('sub'), getattr(request, 'user', {}).get('username'), "DELETE_CAMERA", f"Deleted camera ID: {camera_id}")
+        return jsonify({'status': 'ok'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        conn.close()
+
+@app.route('/admin/dismiss_alert/<int:alert_id>', methods=['POST'])
+@require_role('Admin', 'Operator')
+def dismiss_alert(alert_id):
+    """Dismisses (resolves) an alert."""
+    conn = get_db_connection()
+    try:
+        now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        username = getattr(request, 'user', {}).get('username', 'unknown')
+        conn.execute(
+            "UPDATE alerts SET resolved = 1, resolved_at = ?, resolved_by = ? WHERE id = ?",
+            (now_str, username, alert_id)
+        )
+        conn.commit()
+        
+        # Alert resolved socket push
+        socket.emit('alert_resolved', {'alert_id': alert_id})
+        
+        log_audit(getattr(request, 'user', {}).get('sub'), getattr(request, 'user', {}).get('username'), "RESOLVE_ALERT", f"Resolved alert ID: {alert_id}")
+        return jsonify({'status': 'ok'})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        conn.close()
+
+# ── SOCKET.IO HANDLERS ───────────────────────────────────────
 @socket.on('connect')
-def on_connect(): get_detection_thread()
+def on_connect():
+    """Authenticates SocketIO connection using cookie JWT."""
+    # SocketIO provides request.cookies in context
+    token = request.cookies.get('access_token')
+    payload = verify_token(token) if token else None
+    if not payload:
+        logger.warning("[SOCKET] Connection rejected: Invalid credentials.")
+        return False # disconnects client
+    logger.debug("[SOCKET] Client connected securely: %s", payload['username'])
 
 @socket.on('set_zones')
 def on_set_zones(data):
-    global pending_zones
-    with pending_zones_lock:
-        pending_zones={'zones':data.get('zones',[]),'types':data.get('types',[]),'monitoring':data.get('monitoring',False)}
+    """Saves zones persistent configuration for a specific camera in the DB."""
+    # Authenticate socket event
+    token = request.cookies.get('access_token')
+    payload = verify_token(token) if token else None
+    if not payload or payload.get('role') != 'Admin':
+        logger.warning("[SOCKET] Blocked zone setup attempt. Role must be Admin.")
+        return
+
+    camera_id = data.get('camera_id', 1)
+    zones = data.get('zones', [])
+    types = data.get('types', [])
+    monitoring = data.get('monitoring', True)
+    
+    conn = get_db_connection()
+    try:
+        conn.execute("DELETE FROM zones WHERE camera_id = ?", (camera_id,))
+        for z, t in zip(zones, types):
+            conn.execute(
+                "INSERT INTO zones (camera_id, coordinates, zone_type) VALUES (?, ?, ?)",
+                (camera_id, json.dumps(z), t)
+            )
+        conn.commit()
+        
+        log_audit(payload.get('sub'), payload.get('username'), "UPDATE_ZONES", f"Saved {len(zones)} zones for camera {camera_id}")
+        logger.info("[SOCKET] Persistence saved %d zones configuration for Camera %d.", len(zones), camera_id)
+        
+        # Hot-reload camera worker configurations
+        worker = CameraManager.get_worker(camera_id)
+        if worker:
+            worker.load_zones_from_db()
+            worker.monitoring = monitoring
+            
+    except Exception as e:
+        logger.error("[SOCKET] Failed to persist zones settings: %s", e)
+    finally:
+        conn.close()
 
 @socket.on('set_camera')
-def on_set_camera(data): get_detection_thread().switch_camera(data.get('index',0))
+def on_set_camera(data):
+    """Triggered on manual client camera config modifications."""
+    pass
 
-LOGIN_HTML='''<!DOCTYPE html><html><head><title>CUSTOS</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;}body{background:#09090c;display:flex;align-items:center;justify-content:center;height:100vh;font-family:'Times New Roman',serif;}
-.box{background:#111116;border:1px solid #1f1f28;border-radius:8px;padding:40px;width:340px;}
-h2{color:#f4f4f8;font-size:18px;margin-bottom:6px;}p{color:#6b6b7a;font-size:12px;margin-bottom:24px;}
-label{display:block;color:#9494a8;font-size:11px;margin-bottom:6px;}
-input{width:100%;background:#16161d;border:1px solid #27272f;border-radius:6px;padding:10px 12px;color:#e8e8f0;font-size:13px;margin-bottom:16px;outline:none;}
-input:focus{border-color:#3b82f6;}button{width:100%;background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:11px;font-size:13px;cursor:pointer;}
-button:hover{background:#2563eb;}.err{color:#ef4444;font-size:11px;margin-bottom:14px;}
-.google-btn{background:#db4437;margin-top:4px;text-align:center;text-decoration:none;display:block;color:#fff;border-radius:6px;padding:11px;font-size:13px;cursor:pointer;}
-.google-btn:hover{background:#c53929;}
-.divider{text-align:center;color:#6b6b7a;font-size:11px;margin:20px 0;}
-</style>
-</head><body><div class="box"><h2>CUSTOS</h2><p>Asset Interaction Anomaly Detection</p>
-{% if error %}<div class="err">{{ error }}</div>{% endif %}
-<form method="POST"><label>Username</label><input type="text" name="username" autofocus>
-<label>Password</label><input type="password" name="password"><button type="submit">Login</button></form>
-<div class="divider">─────── OR ───────</div>
-<a href="/login/google" class="google-btn">Sign in with Google</a>
-</div></body></html>'''
+# LOGIN PAGE DESIGN (PREMIUM DARK AESTHETICS)
+LOGIN_HTML = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>CUSTOS Dashboard Authentication</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at center, #0f0f15 0%, #050508 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: 'Outfit', sans-serif;
+            color: #e2e8f0;
+            overflow: hidden;
+            position: relative;
+        }
+        .ambient-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.12;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .glow-blue {
+            background: #3b7ff5;
+            top: -10%;
+            left: 10%;
+        }
+        .glow-red {
+            background: #ef4444;
+            bottom: -10%;
+            right: 10%;
+        }
+        .box {
+            background: rgba(18, 18, 26, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 24px;
+            padding: 40px;
+            width: 440px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        .box::after {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(135deg, rgba(59, 127, 245, 0.35), transparent 40%, transparent 60%, rgba(239, 68, 68, 0.25));
+            z-index: -1;
+            border-radius: 26px;
+            pointer-events: none;
+        }
+        h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(to right, #3b7ff5, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        .subtitle {
+            color: #71717a;
+            font-size: 12px;
+            margin-bottom: 30px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+        }
+        .tabs {
+            display: flex;
+            background: rgba(24, 24, 37, 0.6);
+            border-radius: 14px;
+            margin-bottom: 25px;
+            position: relative;
+            padding: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #71717a;
+            padding: 12px 0;
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 2;
+            transition: color 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+        }
+        .tab-btn.active {
+            color: #fff;
+        }
+        .tab-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background: linear-gradient(135deg, #3b7ff5 0%, #2563eb 100%);
+            border-radius: 10px;
+            z-index: 1;
+            transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 13px;
+            text-align: left;
+            line-height: 1.4;
+            animation: alertFadeIn 0.3s ease forwards;
+        }
+        @keyframes alertFadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+        }
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.22);
+            color: #a7f3d0;
+        }
+        .alert-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .alert-error .alert-icon {
+            fill: #f87171;
+        }
+        .alert-success .alert-icon {
+            fill: #34d399;
+        }
+        .forms-container {
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .forms-slider {
+            display: flex;
+            width: 200%;
+            transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .form-pane {
+            width: 50%;
+            padding: 0 2px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            color: #9494a8;
+            font-size: 11px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+        }
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .input-wrapper input {
+            width: 100%;
+            background: rgba(24, 24, 37, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px 14px 14px 44px;
+            color: #f4f4f8;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .input-wrapper input:focus {
+            border-color: #3b7ff5;
+            box-shadow: 0 0 15px rgba(59, 127, 245, 0.18);
+            background: rgba(30, 30, 46, 0.8);
+        }
+        .form-pane:nth-child(2) .input-wrapper input:focus {
+            border-color: #ef4444;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.18);
+        }
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            fill: #52525b;
+            transition: fill 0.3s ease, filter 0.3s ease;
+            pointer-events: none;
+        }
+        .input-wrapper input:focus ~ .input-icon {
+            fill: #3b7ff5;
+            filter: drop-shadow(0 0 4px rgba(59, 127, 245, 0.4));
+        }
+        .form-pane:nth-child(2) .input-wrapper input:focus ~ .input-icon {
+            fill: #ef4444;
+            filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.4));
+        }
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3b7ff5 0%, #2563eb 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 4px 15px rgba(37,99,235,0.25);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 5px;
+            outline: none;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37,99,235,0.4);
+            background: linear-gradient(135deg, #4f8df7 0%, #3b7ff5 100%);
+        }
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        .submit-btn.register-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 4px 15px rgba(239,68,68,0.25);
+        }
+        .submit-btn.register-btn:hover {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            box-shadow: 0 8px 25px rgba(239,68,68,0.4);
+        }
+        .divider {
+            text-align: center;
+            color: #3f3f46;
+            font-size: 10px;
+            margin: 25px 0;
+            letter-spacing: 1px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+        .google-btn {
+            background: rgba(255, 255, 255, 0.04);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .google-btn img {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+        }
+        .google-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .google-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow glow-blue"></div>
+    <div class="ambient-glow glow-red"></div>
 
-def start(host='0.0.0.0',port=5000,debug=False):
-    os.makedirs(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend'),exist_ok=True); get_detection_thread()
-    print(f'[SERVER] CUSTOS at http://localhost:{port}')
-    print('[TUNNEL] Share: cloudflared tunnel --url http://localhost:5000')
-    socket.run(app,host=host,port=port,debug=debug,use_reloader=False,allow_unsafe_werkzeug=True)
+    <div class="box">
+        <h2>Custos</h2>
+        <div class="subtitle">Asset interaction anomaly detection</div>
+        
+        <div class="tabs">
+            <button type="button" class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+            <button type="button" class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Register</button>
+            <div class="tab-slider" id="tab-slider"></div>
+        </div>
 
-if __name__=='__main__': start()
+        {% if error %}
+            <div class="alert alert-error" id="alert-box">
+                <svg class="alert-icon" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
+        
+        {% if success %}
+            <div class="alert alert-success" id="alert-box">
+                <svg class="alert-icon" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                <span>{{ success }}</span>
+            </div>
+        {% endif %}
+        
+        <div class="forms-container">
+            <div class="forms-slider" id="forms-slider">
+                <!-- Login Form -->
+                <form class="form-pane" method="POST" action="/login">
+                    <div class="input-group">
+                        <label for="login_username">Username</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="login_username" name="username" placeholder="Enter username" autocomplete="username" required>
+                            <svg class="input-icon" viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="login_password">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="login_password" name="password" placeholder="Enter password" autocomplete="current-password" required>
+                            <svg class="input-icon" viewBox="0 0 24 24">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Access Dashboard</button>
+                </form>
+                
+                <!-- Signup Form -->
+                <form class="form-pane" method="POST" action="/signup">
+                    <div class="input-group">
+                        <label for="signup_username">Username</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="signup_username" name="username" placeholder="Choose a username" autocomplete="username" required>
+                            <svg class="input-icon" viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signup_password">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="signup_password" name="password" placeholder="Create a strong password" autocomplete="new-password" required>
+                            <svg class="input-icon" viewBox="0 0 24 24">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signup_confirm_password">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="signup_confirm_password" name="confirm_password" placeholder="Confirm your password" autocomplete="new-password" required>
+                            <svg class="input-icon" viewBox="0 0 24 24">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn register-btn">Register Account</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="divider">OR</div>
+        
+        <a href="/login/google" class="google-btn">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Logo">
+            Continue with Google
+        </a>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            const slider = document.getElementById('forms-slider');
+            const tabSlider = document.getElementById('tab-slider');
+            const btnLogin = document.getElementById('tab-login');
+            const btnSignup = document.getElementById('tab-signup');
+            const alertBox = document.getElementById('alert-box');
+            
+            // Clear alert if we explicitly switch tabs
+            if (alertBox) {
+                // Keep it if we just loaded, but hide if clicked
+                if (window.custosLoaded) {
+                    alertBox.style.display = 'none';
+                }
+            }
+            
+            if (tab === 'signup') {
+                slider.style.transform = 'translateX(-50%)';
+                tabSlider.style.transform = 'translateX(100%)';
+                btnSignup.classList.add('active');
+                btnLogin.classList.remove('active');
+            } else {
+                slider.style.transform = 'translateX(0)';
+                tabSlider.style.transform = 'translateX(0)';
+                btnLogin.classList.add('active');
+                btnSignup.classList.remove('active');
+            }
+        }
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            const initialTab = "{{ active_tab }}";
+            if (initialTab === 'signup') {
+                switchTab('signup');
+                document.getElementById('signup_username').focus();
+            } else {
+                switchTab('login');
+                document.getElementById('login_username').focus();
+            }
+            // Mark loaded so tab switches after load hide alerts
+            setTimeout(() => {
+                window.custosLoaded = true;
+            }, 100);
+        });
+    </script>
+</body>
+</html>'''
+
+def start(host='0.0.0.0', port=5000, debug=False):
+    os.makedirs(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend'), exist_ok=True)
+    logger.info('[SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:%d', port)
+    logger.info('[TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.')
+    socket.run(app, host=host, port=port, debug=debug, use_reloader=False, allow_unsafe_werkzeug=True)
+
+if __name__ == '__main__':
+    start()

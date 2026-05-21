@@ -1,0 +1,449 @@
+[2026-05-21 12:58:30 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 12:58:40 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 12:58:40 AM] [INFO] [MainThread] [database.py:107]: [DATABASE] Seeded default Admin user: 'admin'.
+[2026-05-21 12:58:40 AM] [INFO] [MainThread] [database.py:117]: [DATABASE] Seeded default camera: 'Default Camera 1' (source=0).
+[2026-05-21 12:58:40 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 12:58:40 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 12:58:40 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 12:58:41 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 12:58:41 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 12:58:41 AM] [INFO] [MainThread] [server.py:586]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 12:58:41 AM] [INFO] [MainThread] [server.py:587]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 12:58:44 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:00:49 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:01:07 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:01:07 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:01:07 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:01:07 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:01:07 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:01:08 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:01:08 AM] [INFO] [MainThread] [server.py:586]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:01:08 AM] [INFO] [MainThread] [server.py:587]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:01:10 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:02:07 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-21 01:02:07 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-21 01:02:36 AM] [INFO] [Thread-17 (process_request_thread)] [server.py:70]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:02:57 AM] [INFO] [Thread-20 (process_request_thread)] [server.py:124]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Viewer)
+[2026-05-21 01:03:04 AM] [INFO] [Thread-24 (process_request_thread)] [server.py:70]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:03:13 AM] [INFO] [Thread-28 (process_request_thread)] [server.py:124]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Viewer)
+[2026-05-21 01:04:41 AM] [INFO] [Thread-34 (process_request_thread)] [server.py:70]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:04:57 AM] [INFO] [Thread-41 (process_request_thread)] [server.py:124]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Viewer)
+[2026-05-21 01:05:08 AM] [WARNING] [Thread-44 (process_request_thread)] [server.py:73]: [AUTH] Failed login attempt for user 'varun'.
+[2026-05-21 01:08:20 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:08:38 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:08:38 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:08:38 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:08:38 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:08:38 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:08:38 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:08:38 AM] [INFO] [MainThread] [server.py:842]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:08:38 AM] [INFO] [MainThread] [server.py:843]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:08:53 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:09:00 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:09:00 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:09:00 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:09:00 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:09:00 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:09:01 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:09:01 AM] [INFO] [MainThread] [server.py:842]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:09:01 AM] [INFO] [MainThread] [server.py:843]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:09:13 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:10:00 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-21 01:10:00 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-21 01:10:48 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:10:57 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:10:57 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:10:58 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:10:58 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:10:58 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:10:58 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:10:58 AM] [INFO] [MainThread] [server.py:842]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:10:58 AM] [INFO] [MainThread] [server.py:843]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:11:10 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:16:58 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:17:11 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:17:11 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:17:11 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:17:11 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:17:11 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:17:11 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:17:11 AM] [INFO] [MainThread] [server.py:909]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:17:11 AM] [INFO] [MainThread] [server.py:910]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:18:18 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:18:26 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:18:26 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:18:26 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:18:26 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:18:26 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:18:27 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:18:27 AM] [INFO] [MainThread] [server.py:909]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:18:27 AM] [INFO] [MainThread] [server.py:910]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:18:28 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:18:40 AM] [WARNING] [Thread-3 (process_request_thread)] [server.py:73]: [AUTH] Failed login attempt for user 'varun'.
+[2026-05-21 01:18:59 AM] [INFO] [Thread-4 (process_request_thread)] [server.py:110]: [AUTH] User 'varun' signed up successfully with 'Viewer' role.
+[2026-05-21 01:19:10 AM] [INFO] [Thread-5 (process_request_thread)] [server.py:70]: [AUTH] User 'varun' logged in successfully with role 'Viewer'.
+[2026-05-21 01:19:20 AM] [INFO] [Thread-10 (process_request_thread)] [server.py:159]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Viewer)
+[2026-05-21 01:19:26 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-21 01:19:26 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-21 01:19:29 AM] [INFO] [Thread-13 (process_request_thread)] [server.py:70]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:19:37 AM] [INFO] [Thread-17 (process_request_thread)] [server.py:70]: [AUTH] User 'varun' logged in successfully with role 'Viewer'.
+[2026-05-21 01:19:47 AM] [INFO] [Thread-20 (process_request_thread)] [server.py:70]: [AUTH] User 'varun' logged in successfully with role 'Viewer'.
+[2026-05-21 01:21:18 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:26:00 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:26:06 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:26:06 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:26:06 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:26:06 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:26:06 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:26:08 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:26:08 AM] [INFO] [MainThread] [server.py:909]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:26:08 AM] [INFO] [MainThread] [server.py:910]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:26:08 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:26:28 AM] [WARNING] [Thread-6 (process_request_thread)] [server.py:73]: [AUTH] Failed login attempt for user 'p.varunthej@gmail.com'.
+[2026-05-21 01:26:43 AM] [INFO] [Thread-7 (process_request_thread)] [server.py:110]: [AUTH] User 'var' signed up successfully with 'Viewer' role.
+[2026-05-21 01:26:52 AM] [INFO] [Thread-9 (process_request_thread)] [server.py:70]: [AUTH] User 'var' logged in successfully with role 'Viewer'.
+[2026-05-21 01:27:06 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-21 01:27:06 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-21 01:27:27 AM] [INFO] [Thread-16 (process_request_thread)] [server.py:159]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Viewer)
+[2026-05-21 01:29:07 AM] [INFO] [Thread-22 (process_request_thread)] [server.py:70]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:31:01 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:31:10 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:31:10 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:31:10 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:31:10 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:31:10 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:31:11 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:31:11 AM] [INFO] [MainThread] [server.py:909]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:31:11 AM] [INFO] [MainThread] [server.py:910]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:31:23 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:34:38 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:34:43 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:34:43 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:34:43 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:34:43 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:34:43 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:34:43 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:34:43 AM] [INFO] [MainThread] [server.py:911]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:34:43 AM] [INFO] [MainThread] [server.py:912]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:34:45 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:34:58 AM] [INFO] [Thread-3 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:35:05 AM] [INFO] [Thread-6 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:35:28 AM] [INFO] [Thread-10 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:35:36 AM] [INFO] [Thread-13 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:35:42 AM] [INFO] [Thread-16 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:35:43 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-21 01:35:43 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-21 01:35:52 AM] [INFO] [Thread-20 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:39:04 AM] [INFO] [Thread-29 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:39:22 AM] [INFO] [Thread-34 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:44:53 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:44:58 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:44:58 AM] [INFO] [MainThread] [database.py:107]: [DATABASE] Seeded default Admin user: 'admin'.
+[2026-05-21 01:44:58 AM] [INFO] [MainThread] [database.py:117]: [DATABASE] Seeded default camera: 'Default Camera 1' (source=0).
+[2026-05-21 01:44:58 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:44:58 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:44:58 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:44:58 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:44:59 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:44:59 AM] [INFO] [MainThread] [server.py:911]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:44:59 AM] [INFO] [MainThread] [server.py:912]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:45:01 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:45:17 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-21 01:45:24 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-21 01:45:24 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-21 01:45:24 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-21 01:45:24 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-21 01:45:24 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-21 01:45:26 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-21 01:45:26 AM] [INFO] [MainThread] [server.py:911]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-21 01:45:26 AM] [INFO] [MainThread] [server.py:912]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-21 01:45:37 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-21 01:45:50 AM] [INFO] [Thread-6 (process_request_thread)] [server.py:71]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-21 01:45:58 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-21 01:45:58 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-21 01:46:11 AM] [INFO] [Thread-10 (process_request_thread)] [server.py:111]: [AUTH] User 'vvv' signed up successfully with 'Viewer' role.
+[2026-05-21 01:46:16 AM] [INFO] [Thread-12 (process_request_thread)] [server.py:71]: [AUTH] User 'vvv' logged in successfully with role 'Viewer'.
+[2026-05-21 01:46:24 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-21 01:46:24 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 12:37:04 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 12:37:16 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 12:37:16 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 12:37:16 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 12:37:16 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 12:37:16 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 12:37:17 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 12:37:17 AM] [INFO] [MainThread] [server.py:911]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 12:37:17 AM] [INFO] [MainThread] [server.py:912]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 12:37:18 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 12:37:58 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 12:38:16 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 12:38:16 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 12:40:30 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 12:40:38 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 12:40:42 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 12:40:42 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 12:40:42 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 12:40:42 AM] [INFO] [MainThread] [camera_manager.py:382]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 12:40:42 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 12:40:43 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 12:40:43 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 12:40:43 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 12:40:44 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 12:41:42 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 12:41:42 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 12:42:03 AM] [INFO] [Thread-8 (process_request_thread)] [server.py:75]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-22 12:42:14 AM] [INFO] [Thread-26 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 12:42:22 AM] [INFO] [Thread-28 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 12:42:24 AM] [INFO] [Thread-29 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 12:43:26 AM] [INFO] [Thread-51 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 12:47:23 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 12:47:27 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 12:47:27 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 12:47:27 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 12:47:27 AM] [INFO] [MainThread] [camera_manager.py:372]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 12:47:27 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 12:47:28 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 12:47:28 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 12:47:28 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 12:47:29 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 12:48:27 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 12:48:27 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 12:48:34 AM] [INFO] [Thread-33 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 12:48:41 AM] [INFO] [Thread-35 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 12:48:43 AM] [INFO] [Thread-36 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 12:48:47 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 0 - Score=93 — queuing telegram and saving to DB
+[2026-05-22 12:48:47 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 12:48:47 AM | 📍 Location: Observation Area (Zone 0) | 📊 Risk Score: 93 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 12:50:31 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 12:50:35 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 12:50:35 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 12:50:35 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 12:50:35 AM] [INFO] [MainThread] [camera_manager.py:372]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 12:50:35 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 12:50:35 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 12:50:35 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 12:50:35 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 12:50:36 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 12:50:39 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 1 - Score=100 — queuing telegram and saving to DB
+[2026-05-22 12:50:39 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 12:50:39 AM | 📍 Location: Restricted Area (Zone 1) | 📊 Risk Score: 100 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 12:51:15 AM] [INFO] [Thread-6 (process_request_thread)] [server.py:75]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-22 12:51:20 AM] [INFO] [Thread-22 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 12:51:35 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 12:51:35 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 12:56:20 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 12:56:25 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 12:56:25 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 12:56:25 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 12:56:25 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 12:56:25 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 12:56:25 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 12:56:25 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 12:56:25 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 12:56:26 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 12:57:14 AM] [INFO] [Thread-30 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 12:57:22 AM] [INFO] [Thread-32 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 12:57:25 AM] [INFO] [Thread-33 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 12:57:25 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 12:57:25 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 12:57:27 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 0 - Score=93 — queuing telegram and saving to DB
+[2026-05-22 12:57:27 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 12:57:27 AM | 📍 Location: Observation Area (Zone 0) | 📊 Risk Score: 93 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 12:57:34 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 1 - Score=100 — queuing telegram and saving to DB
+[2026-05-22 12:57:34 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 12:57:34 AM | 📍 Location: Restricted Area (Zone 1) | 📊 Risk Score: 100 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 12:58:46 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 0 - Score=69 — queuing telegram and saving to DB
+[2026-05-22 12:58:46 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🟠 Security Alert (Camera 1) — Medium Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 12:58:46 AM | 📍 Location: Observation Area (Zone 0) | 📊 Risk Score: 69 / 100 | ━━━━━━━━━━━━━━━━━━━━ | 👁 What is happening: |   • Person is standing in the zone for too long | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 12:58:56 AM] [INFO] [Thread-50 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 12:59:01 AM] [INFO] [Thread-51 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 01:03:20 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 01:03:29 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 01:03:29 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 01:03:30 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 01:03:30 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 01:03:30 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 01:03:30 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 01:03:30 AM] [INFO] [MainThread] [server.py:1013]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 01:03:30 AM] [INFO] [MainThread] [server.py:1014]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 01:03:32 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 01:04:29 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 01:04:29 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 01:04:56 AM] [INFO] [Thread-37 (_handle_event_internal)] [server.py:528]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 01:05:04 AM] [INFO] [Thread-38 (_handle_event_internal)] [server.py:528]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 01:05:13 AM] [INFO] [Thread-41 (_handle_event_internal)] [server.py:528]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 01:05:15 AM] [INFO] [Thread-43 (_handle_event_internal)] [server.py:528]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 01:05:21 AM] [INFO] [Thread-1] [alert_manager.py:88]: [ALERT] Camera 1 Zone 1 - Score=65 — queuing telegram and saving to DB
+[2026-05-22 01:05:21 AM] [INFO] [Thread-1] [alert_manager.py:120]: [ALERT-TERMINAL] 🟠 Security Alert (Camera 1) — Medium Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 01:05:21 AM | 📍 Location: Observation Area (Zone 1) | 📊 Risk Score: 65 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 01:05:43 AM] [INFO] [Thread-49 (process_request_thread)] [server.py:451]: [SERVER] Physical file deleted: C:\Users\dhany\OneDrive\Desktop\VarunThej\custos-stage1\custos-stage1\data/snapshots\alert_cam1_20260522_010521.jpg
+[2026-05-22 01:05:43 AM] [INFO] [Thread-49 (process_request_thread)] [server.py:462]: [SERVER] SQLite database alert ID 6 deleted successfully.
+[2026-05-22 01:06:18 AM] [INFO] [Thread-1] [alert_manager.py:88]: [ALERT] Camera 1 Zone 2 - Score=95 — queuing telegram and saving to DB
+[2026-05-22 01:06:18 AM] [INFO] [Thread-1] [alert_manager.py:120]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 01:06:18 AM | 📍 Location: Observation Area (Zone 2) | 📊 Risk Score: 95 / 100 | ━━━━━━━━━━━━━━━━━━━━ | 👁 What is happening: |   • Person is standing in the zone for too long |   • Person is keeps coming back to the same spot | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 01:06:20 AM] [INFO] [Thread-70 (_handle_event_internal)] [server.py:528]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 01:06:22 AM] [INFO] [Thread-71 (_handle_event_internal)] [server.py:528]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 01:30:51 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 01:31:00 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 01:31:00 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 01:31:00 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 01:31:00 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 01:31:00 AM] [INFO] [MainThread] [server.py:451]: [SERVER] Physical file deleted: C:\Users\dhany\OneDrive\Desktop\VarunThej\custos-stage1\custos-stage1\data/snapshots\test_dummy_alert.jpg
+[2026-05-22 01:31:00 AM] [INFO] [MainThread] [server.py:462]: [SERVER] SQLite database alert ID 8 deleted successfully.
+[2026-05-22 01:31:00 AM] [INFO] [MainThread] [server.py:451]: [SERVER] Physical file deleted: C:\Users\dhany\OneDrive\Desktop\VarunThej\custos-stage1\custos-stage1\data/snapshots\test_orphan_alert.jpg
+[2026-05-22 01:32:31 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 01:32:43 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 01:32:43 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 01:32:43 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 01:32:43 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 01:32:43 AM] [INFO] [MainThread] [server.py:451]: [SERVER] Physical file deleted: C:\Users\dhany\OneDrive\Desktop\VarunThej\custos-stage1\custos-stage1\data/snapshots\test_dummy_alert.jpg
+[2026-05-22 01:32:43 AM] [INFO] [MainThread] [server.py:462]: [SERVER] SQLite database alert ID 9 deleted successfully.
+[2026-05-22 01:32:43 AM] [INFO] [MainThread] [server.py:451]: [SERVER] Physical file deleted: C:\Users\dhany\OneDrive\Desktop\VarunThej\custos-stage1\custos-stage1\data/snapshots\test_orphan_alert.jpg
+[2026-05-22 01:45:32 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 01:45:35 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 01:45:35 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 01:45:35 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 01:45:35 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 01:45:35 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 01:45:36 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 01:45:36 AM] [INFO] [MainThread] [server.py:1013]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 01:45:36 AM] [INFO] [MainThread] [server.py:1014]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 01:45:37 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 01:46:20 AM] [INFO] [Thread-22 (process_request_thread)] [server.py:171]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Viewer)
+[2026-05-22 01:46:35 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 01:46:35 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 01:46:50 AM] [INFO] [Thread-27 (process_request_thread)] [server.py:115]: [AUTH] User 'vax' signed up successfully with 'Viewer' role.
+[2026-05-22 01:46:57 AM] [INFO] [Thread-29 (process_request_thread)] [server.py:75]: [AUTH] User 'vax' logged in successfully with role 'Viewer'.
+[2026-05-22 01:56:04 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 01:56:16 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 01:56:16 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 01:56:16 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 01:56:16 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 01:56:16 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 01:56:17 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 01:56:17 AM] [INFO] [MainThread] [server.py:1013]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 01:56:17 AM] [INFO] [MainThread] [server.py:1014]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 01:56:28 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 01:57:01 AM] [INFO] [Thread-110 (process_request_thread)] [server.py:75]: [AUTH] User 'vax' logged in successfully with role 'Viewer'.
+[2026-05-22 01:57:16 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 01:57:16 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 02:00:10 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:00:34 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:00:35 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:00:35 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:00:35 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:00:35 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:00:35 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:00:35 AM] [INFO] [MainThread] [server.py:1013]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:00:35 AM] [INFO] [MainThread] [server.py:1014]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:00:48 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 02:02:05 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:02:10 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:02:10 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:02:10 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:02:10 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:02:10 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:02:10 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:02:10 AM] [INFO] [MainThread] [server.py:1013]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:02:10 AM] [INFO] [MainThread] [server.py:1014]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:02:12 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 02:04:46 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:04:53 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:04:53 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:04:53 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:04:53 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:04:53 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:04:54 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:04:54 AM] [INFO] [MainThread] [server.py:1013]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:04:54 AM] [INFO] [MainThread] [server.py:1014]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:04:55 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 02:05:53 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 02:05:53 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 02:06:41 AM] [INFO] [Thread-23 (process_request_thread)] [auth.py:103]: [AUTH] Email p.varunthej@gmail.com is matched in the admin whitelist.
+[2026-05-22 02:06:41 AM] [INFO] [Thread-23 (process_request_thread)] [server.py:171]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Admin)
+[2026-05-22 02:06:55 AM] [INFO] [Thread-27 (process_request_thread)] [auth.py:103]: [AUTH] Email p.varunthej@gmail.com is matched in the admin whitelist.
+[2026-05-22 02:06:55 AM] [INFO] [Thread-27 (process_request_thread)] [server.py:171]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Admin)
+[2026-05-22 02:07:04 AM] [INFO] [Thread-30 (process_request_thread)] [server.py:75]: [AUTH] User 'vax' logged in successfully with role 'Viewer'.
+[2026-05-22 02:07:22 AM] [INFO] [Thread-48 (process_request_thread)] [auth.py:103]: [AUTH] Email p.varunthej@gmail.com is matched in the admin whitelist.
+[2026-05-22 02:07:22 AM] [INFO] [Thread-48 (process_request_thread)] [server.py:171]: [AUTH] Google Login Successful: p.varunthej@gmail.com (Role: Admin)
+[2026-05-22 02:07:42 AM] [INFO] [Thread-51 (process_request_thread)] [server.py:75]: [AUTH] User 'vax' logged in successfully with role 'Viewer'.
+[2026-05-22 02:10:04 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:10:18 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:10:18 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:10:18 AM] [INFO] [Thread-1] [camera_manager.py:79]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:10:18 AM] [INFO] [MainThread] [camera_manager.py:372]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:10:18 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:10:19 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:10:19 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:10:19 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:10:21 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 02:11:00 AM] [INFO] [Thread-14 (process_request_thread)] [server.py:75]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-22 02:11:18 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 02:11:18 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 02:11:51 AM] [INFO] [Thread-36 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 02:11:59 AM] [INFO] [Thread-38 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 02:12:01 AM] [INFO] [Thread-40 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 02:12:19 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 1 - Score=100 — queuing telegram and saving to DB
+[2026-05-22 02:12:19 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 02:12:19 AM | 📍 Location: Restricted Area (Zone 1) | 📊 Risk Score: 100 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 02:12:29 AM] [INFO] [Thread-43 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 02:20:36 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:20:51 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:20:51 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:20:52 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:20:52 AM] [INFO] [MainThread] [camera_manager.py:373]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:20:52 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:20:52 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:20:52 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:20:52 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:20:54 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 02:21:51 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 02:21:51 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 02:23:18 AM] [INFO] [Thread-26 (process_request_thread)] [server.py:75]: [AUTH] User 'admin' logged in successfully with role 'Admin'.
+[2026-05-22 02:23:27 AM] [INFO] [Thread-42 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 02:23:32 AM] [INFO] [Thread-44 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 02:23:34 AM] [INFO] [Thread-45 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 02:23:50 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 1 - Score=100 — queuing telegram and saving to DB
+[2026-05-22 02:23:50 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 02:23:50 AM | 📍 Location: Restricted Area (Zone 1) | 📊 Risk Score: 100 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 02:23:52 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 0 - Score=100 — queuing telegram and saving to DB
+[2026-05-22 02:23:52 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 02:23:52 AM | 📍 Location: Observation Area (Zone 0) | 📊 Risk Score: 100 / 100 | ━━━━━━━━━━━━━━━━━━━━ | 👁 What is happening: |   • Person is moving in an unusual way |   • Person is keeps coming back to the same spot | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 02:24:40 AM] [INFO] [Thread-57 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 02:31:20 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:31:36 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:31:36 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:31:37 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:31:37 AM] [INFO] [MainThread] [camera_manager.py:372]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:31:37 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:31:37 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:31:37 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:31:37 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:31:40 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 02:32:36 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 02:32:36 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 02:39:29 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:41:22 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:41:47 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:41:47 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:41:48 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:41:48 AM] [INFO] [MainThread] [camera_manager.py:372]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:41:48 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:41:48 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:41:48 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:41:48 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:41:50 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.
+[2026-05-22 02:41:59 AM] [INFO] [Thread-20 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 02:42:02 AM] [INFO] [Thread-21 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 02:42:07 AM] [INFO] [Thread-22 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 1 zones configuration for Camera 1.
+[2026-05-22 02:42:13 AM] [INFO] [Thread-24 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 02:42:15 AM] [INFO] [Thread-25 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 2 zones configuration for Camera 1.
+[2026-05-22 02:42:21 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 1 - Score=100 — queuing telegram and saving to DB
+[2026-05-22 02:42:21 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 02:42:21 AM | 📍 Location: Restricted Area (Zone 1) | 📊 Risk Score: 100 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 02:42:23 AM] [INFO] [Thread-1] [alert_manager.py:93]: [ALERT] Camera 1 Zone 0 - Score=92 — queuing telegram and saving to DB
+[2026-05-22 02:42:23 AM] [INFO] [Thread-1] [alert_manager.py:125]: [ALERT-TERMINAL] 🔴 Security Alert (Camera 1) — High Risk | ━━━━━━━━━━━━━━━━━━━━ | 🕐 Time: 02:42:23 AM | 📍 Location: Observation Area (Zone 0) | 📊 Risk Score: 92 / 100 | ━━━━━━━━━━━━━━━━━━━━ | SmartGuard 🛡
+[2026-05-22 02:42:33 AM] [INFO] [Thread-1] [camera_manager.py:326]: [CAMERA-1] Pre-tamper clip saved: data/snapshots\pretamper_cam1_20260522_024232.mp4
+[2026-05-22 02:42:33 AM] [WARNING] [Thread-1] [alert_manager.py:146]: [TAMPER] Camera 1 tamper detected!
+[2026-05-22 02:42:41 AM] [INFO] [Thread-30 (_handle_event_internal)] [server.py:437]: [SOCKET] Persistence saved 0 zones configuration for Camera 1.
+[2026-05-22 02:42:47 AM] [INFO] [RetentionCleaner] [database.py:142]: [RETENTION] Running automated retention cleanup (older than 30 days)...
+[2026-05-22 02:42:47 AM] [INFO] [RetentionCleaner] [database.py:185]: [RETENTION] Completed. Removed 0 alerts, deleted 0 files from disk.
+[2026-05-22 02:58:53 AM] [INFO] [MainThread] [logger.py:51]: [LOGGER] Logger initialized successfully. Rotating file logs written to data/logs\custos.log
+[2026-05-22 02:59:03 AM] [INFO] [MainThread] [database.py:88]: [DATABASE] SQLite database tables initialized successfully.
+[2026-05-22 02:59:03 AM] [INFO] [MainThread] [database.py:209]: [RETENTION] Background retention thread started (run every 24 hours).
+[2026-05-22 02:59:04 AM] [INFO] [Thread-1] [camera_manager.py:80]: [CAMERA-1] Worker thread starting for Default Camera 1 (Source: 0)
+[2026-05-22 02:59:04 AM] [INFO] [MainThread] [camera_manager.py:372]: [CAMERA_MANAGER] Successfully spawned 1 camera worker threads.
+[2026-05-22 02:59:04 AM] [INFO] [MainThread] [updater.py:10]: [UPDATER] Checking for updates at https://raw.githubusercontent.com/VarunThej/custos-stage1/main/version.json...
+[2026-05-22 02:59:04 AM] [ERROR] [MainThread] [updater.py:26]: [UPDATER] Failed to check for updates. Status code: 404
+[2026-05-22 02:59:04 AM] [INFO] [MainThread] [server.py:922]: [SERVER] Starting Custos Flask + Socket.IO Server on http://localhost:5000
+[2026-05-22 02:59:04 AM] [INFO] [MainThread] [server.py:923]: [TUNNEL] Expose securely with Caddy proxy serving SSL TLS termination.
+[2026-05-22 02:59:05 AM] [INFO] [Thread-1] [alert_manager.py:59]: [ALERTS] No Telegram token — terminal alerts only.

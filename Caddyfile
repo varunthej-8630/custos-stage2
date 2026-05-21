@@ -1,0 +1,25 @@
+# CUSTOS HTTPS Caddy Reverse Proxy Configuration
+# For local environments: Caddy will automatically generate and install local trust certificates.
+# For production: Replace localhost with your domain name (e.g. custos.local or yourdomain.com).
+
+localhost:443 {
+    # Reverse proxy all requests to Custos Flask + Socket.IO server
+    reverse_proxy localhost:5000 {
+        # WebSocket support settings
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # SSL TLS termination settings
+    tls internal
+
+    # Logging config
+    log {
+        output file data/logs/caddy.log {
+            roll_size 10mb
+            roll_keep 5
+        }
+    }
+}

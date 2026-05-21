@@ -62,9 +62,10 @@ VISIT_SUSPICIOUS    = 2       # 2 visits = suspicious
 WATCH_GRACE_SEC     = 10      # ignore first 10 seconds in WATCH zone
 RUNNING_SPEED_PX    = 25      # pixels per frame = running speed
 
-# ── CROUCHING ────────────────────────────────────────────
+# ── CROUCHING & FREEZING ──────────────────────────────────
 CROUCH_SHRINK_RATIO  = 0.65   # box height drops to 65% of normal = crouching
 CROUCH_MIN_SECONDS   = 3.0    # must stay crouched this long to flag
+FREEZE_MIN_SECONDS   = 3.0    # must stay frozen this long to flag
 
 # ── NIGHT / DAY MODE ─────────────────────────────────────
 # Schedule is fallback only. Manual key (G/D) always wins.

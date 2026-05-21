@@ -152,8 +152,11 @@ class PersonTracker:
 
         if in_zone:
             if not t['in_zone_prev']:
+                if t['zone_exit_time'] is not None:
+                    gap = now - t['zone_exit_time']
+                    if gap >= 30.0:  # 30-second exit gap tolerance
+                        t['zone_total_time'] = 0.0
                 t['zone_enter_time'] = now
-                # gap < 30s = quick return, dwell continues seamlessly
             else:
                 if t['zone_enter_time']:
                     t['zone_total_time'] += now - t['zone_enter_time']
@@ -174,12 +177,15 @@ class PersonTracker:
 
         if in_zone and is_still:
             if t['stop_timer'] is None:
-                t['stop_timer']    = now
-                t['visit_counted'] = False
-            elif (not t['visit_counted'] and
-                  (now - t['stop_timer']) >= config.ZONE_STOP_SECONDS):
-                t['visit_times'].append(now)
-                t['visit_counted'] = True
+                if not t['visit_counted']:
+                    t['stop_timer'] = now
+            elif not t['visit_counted']:
+                if now - t['stop_timer'] >= config.ZONE_STOP_SECONDS:
+                    t['visit_times'].append(now)
+                    t['visit_counted'] = True
+        elif in_zone and not is_still:
+            if not t['visit_counted']:
+                t['stop_timer'] = None
         else:
             t['stop_timer']    = None
             t['visit_counted'] = False
@@ -205,7 +211,7 @@ class PersonTracker:
         if current_height < ref_h * config.CROUCH_SHRINK_RATIO:
             if t['crouch_timer'] is None:
                 t['crouch_timer'] = now
-            if now - t['crouch_timer'] >= 4.0:  # FIX: was 3s
+            if now - t['crouch_timer'] >= config.CROUCH_MIN_SECONDS:
                 t['is_crouching'] = True
                 return True
         else:
@@ -258,7 +264,7 @@ class PersonTracker:
         if was_moving and now_still:
             if t['freeze_timer'] is None:
                 t['freeze_timer'] = now
-            if now - t['freeze_timer'] >= 3.0:  # FIX: was 2s
+            if now - t['freeze_timer'] >= config.FREEZE_MIN_SECONDS:
                 t['is_frozen'] = True
                 return True
         else:
@@ -275,14 +281,48 @@ class PersonTracker:
         std      = variance ** 0.5
         return std > 12 and avg > 5
 
-    def is_person_in_zone(self, foot_x, foot_y, zone, tolerance=10):
+    def is_person_in_zone(self, foot_x, foot_y, zone, tolerance=10, box=None):
         """
-        FIX: Foot-point detection with tolerance buffer.
-        Replaces IoU-based centre-point detection.
+        Robust zone collision logic.
+        Checks if:
+          1. Foot point is in the zone with tolerance buffer
+          2. OR if the bounding box center is inside the zone
+          3. OR if the bounding box has a significant overlap area (>15% person or >30% zone)
         """
         x1, y1, x2, y2 = zone
-        return (x1 + tolerance <= foot_x <= x2 - tolerance and
-                y1 + tolerance <= foot_y <= y2 - tolerance)
+        
+        # 1. Foot-point check (with tolerance buffer)
+        in_by_foot = (x1 - tolerance <= foot_x <= x2 + tolerance and
+                      y1 - tolerance <= foot_y <= y2 + tolerance)
+        if in_by_foot:
+            return True
+            
+        if box is not None:
+            bx1, by1, bx2, by2 = box
+            bcx = (bx1 + bx2) / 2
+            bcy = (by1 + by2) / 2
+            
+            # 2. Bounding box center-point check
+            in_by_center = (x1 <= bcx <= x2 and y1 <= bcy <= y2)
+            if in_by_center:
+                return True
+                
+            # 3. Area overlap check (robust fallback for half-body or tight zones)
+            ix1 = max(bx1, x1)
+            iy1 = max(by1, y1)
+            ix2 = min(bx2, x2)
+            iy2 = min(by2, y2)
+            
+            inter_area = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+            if inter_area > 0:
+                box_area = (bx2 - bx1) * (by2 - by1)
+                zone_area = (x2 - x1) * (y2 - y1)
+                if box_area > 0 and (inter_area / box_area > 0.15):
+                    return True
+                if zone_area > 0 and (inter_area / zone_area > 0.3):
+                    return True
+                    
+        return False
 
     # Keep IoU for backwards compatibility with zone_selector
     def is_inside_any_zone_iou(self, box, zones, zone_types):

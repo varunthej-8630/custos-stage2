@@ -94,17 +94,12 @@ class RiskEngine:
             self.register_activity()
 
         prev_score = self.score
-        
-        # 3-state decay — fast drop when no one is in zone
-        if anyone_in_high:
-            decay = config.SCORE_DECAY_RATE * 0.4
-        elif anyone_in_zone:
-            decay = config.SCORE_DECAY_RATE * 3.5
-        else:
-            decay = config.SCORE_DECAY_RATE * 7.0
-        self.score = max(0.0, self.score - decay * elapsed)
 
-        delta = 0.0
+        instant_delta = 0.0
+        behavior_delta = 0.0
+        has_reliable = False
+        max_unreliable_total_count = 0
+
         for e in person_events:
             if not e['in_zone']:
                 continue
@@ -117,10 +112,10 @@ class RiskEngine:
             # HIGH ZONE — immediate alert
             if zone_type == config.ZONE_TYPE_HIGH:
                 if self.mode == 'GUARD':
-                    delta += 100
+                    instant_delta += 100
                     self.event_log.append(f'[HIGH] #{pid} in zone — GUARD MODE')
                 else:
-                    delta += config.RISK_THRESHOLD
+                    instant_delta += config.RISK_THRESHOLD
                     self.event_log.append(f'[HIGH] #{pid} entered restricted zone')
                 continue
 
@@ -159,25 +154,54 @@ class RiskEngine:
             reliable_count = sum(1 for s in active_signals if s in RELIABLE_SIGNALS)
             total_count    = len(active_signals)
 
+            if reliable_count > 0:
+                has_reliable = True
+            elif total_count > 0:
+                max_unreliable_total_count = max(max_unreliable_total_count, total_count)
+
             # Dampening: reliable signals count fully, unreliable need corroboration
             if reliable_count > 0:
                 person_delta = min(raw_delta, 70)
             elif total_count >= 2:
                 person_delta = min(raw_delta * 0.5, 35)
                 # Don't let corroborated unreliable signals push score to 100 solo
-                if self.score >= 85.0: person_delta = 0
+                cap = 95.0 if self.mode == 'GUARD' else 85.0
+                if self.score >= cap: person_delta = 0
             else:
                 person_delta = min(raw_delta * 0.2, 8)
-                # Unreliable solo signal (e.g. lingering) maxes out at 55 (below 60 threshold)
-                if self.score >= 55.0: person_delta = 0
+                # Unreliable solo signal (e.g. lingering) maxes out below threshold in DAY mode, but can alert in GUARD mode
+                cap = 80.0 if self.mode == 'GUARD' else 55.0
+                if self.score >= cap: person_delta = 0
 
-            delta += person_delta
+            behavior_delta += person_delta
 
-        if self.mode == 'GUARD' and delta > 0:
-            delta *= config.NIGHT_SCORE_MULT
+        if self.mode == 'GUARD' and behavior_delta > 0:
+            behavior_delta *= config.NIGHT_SCORE_MULT
             self.event_log.append(f'[GUARD ×{config.NIGHT_SCORE_MULT}]')
 
-        raw_score = max(0.0, min(100.0, self.score + delta))
+        # 3-state decay — fast drop when no one is in zone. Suspended if threat is active.
+        if instant_delta > 0 or behavior_delta > 0:
+            decay = 0.0
+        elif anyone_in_high:
+            decay = config.SCORE_DECAY_RATE * 0.4
+        elif anyone_in_zone:
+            decay = config.SCORE_DECAY_RATE * 3.5
+        else:
+            decay = config.SCORE_DECAY_RATE * 7.0
+
+        # Decay applied first, then add behavior-scaled and instant updates
+        base_score = max(0.0, self.score - decay * elapsed)
+        added_score = (behavior_delta * elapsed) + instant_delta
+        raw_score = max(0.0, min(100.0, base_score + added_score))
+
+        # Apply strict caps to raw_score if there are only unreliable behaviors and no instant alerts
+        if not has_reliable and instant_delta == 0:
+            if max_unreliable_total_count >= 2:
+                cap = 95.0 if self.mode == 'GUARD' else 85.0
+                raw_score = min(raw_score, cap)
+            elif max_unreliable_total_count == 1:
+                cap = 80.0 if self.mode == 'GUARD' else 55.0
+                raw_score = min(raw_score, cap)
 
         # 2-frame smoothing. Skip on exit so score drops immediately.
         self._raw_score_history.append(raw_score)
